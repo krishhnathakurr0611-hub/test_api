@@ -1,6 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
 
 const app = express();
 
@@ -8,8 +7,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Serve static frontend files from 'public' directory
-app.use(express.static(path.join(__dirname, 'public')));
+
 
 // Configuration for student/developer details
 // These can be configured via environment variables or modified here directly
@@ -114,9 +112,23 @@ app.use((err, req, res, next) => {
   next();
 });
 
-// Catch-all route to serve the interactive web documentation/tester for all other requests
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+// Root endpoint check
+app.get('/', (req, res) => {
+  return res.status(200).json({
+    message: 'Bajaj Health Challenge REST API is online.',
+    endpoints: {
+      GET: '/bfhl',
+      POST: '/bfhl'
+    }
+  });
+});
+
+// Catch-all for undefined routes
+app.all('*', (req, res) => {
+  return res.status(404).json({
+    is_success: false,
+    message: 'Route not found. Use GET /bfhl or POST /bfhl.'
+  });
 });
 
 // Start Server
